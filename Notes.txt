@@ -1,0 +1,332 @@
+            # SPRING BOOT - BEAN LIFECYCLE NOTES
+
+            ## PROJECT GOAL
+
+            Understand how Spring creates, initializes, manages and destroys a Bean.
+
+            ## WHAT IS A BEAN?
+
+            A Bean is simply an object that is created, managed and destroyed by the Spring Container.
+
+            Without Spring:
+            EmployeeService service = new EmployeeService();
+
+            With Spring:
+            Spring creates the object automatically and manages its lifecycle.
+
+            ## BEAN LIFECYCLE FLOW
+
+            Application Starts
+            |
+            V
+            Spring Creates Bean
+            |
+            V
+            Constructor
+            |
+            V
+            Dependency Injection
+            |
+            V
+            @PostConstruct
+            |
+            V
+            afterPropertiesSet()
+            |
+            V
+            initMethod()
+            |
+            V
+            Bean Ready To Use
+            |
+            V
+            Business Methods Execute
+            |
+            V
+            Application Shutdown
+            |
+            V
+            @PreDestroy
+            |
+            V
+            destroy()
+            |
+            V
+            destroyMethod()
+            |
+            V
+            Bean Removed
+
+            ## LIFECYCLE EXECUTION ORDER
+
+            STARTUP PHASE
+
+            1. Constructor
+            2. @PostConstruct
+            3. afterPropertiesSet()
+            4. initMethod()
+
+            SHUTDOWN PHASE
+
+            5. @PreDestroy
+            6. destroy()
+            7. destroyMethod()
+
+            ## CONCEPT 1 - CONSTRUCTOR
+
+            Purpose:
+            Creates the object.
+
+            When Called:
+            Immediately when Spring creates the Bean.
+
+            Example:
+            public EmployeeService() {
+            System.out.println("Constructor Called");
+            }
+
+            Use Cases:
+            - Basic object creation
+            - Default value initialization
+
+            ## CONCEPT 2 - @PostConstruct
+
+            Purpose:
+            Run initialization logic after Bean creation.
+
+            When Called:
+            After Bean creation and Dependency Injection.
+
+            Example:
+            @PostConstruct
+            public void init() {
+            System.out.println("PostConstruct Called");
+            }
+
+            Use Cases:
+            - Load startup data
+            - Open resources
+            - Initialize caches
+
+            Interview Point:
+            Preferred over InitializingBean.
+
+            ## CONCEPT 3 - InitializingBean
+
+            Interface:
+            InitializingBean
+
+            Method:
+            afterPropertiesSet()
+
+            Purpose:
+            Additional initialization callback provided by Spring.
+
+            Example:
+            @Override
+            public void afterPropertiesSet() {
+            System.out.println("afterPropertiesSet Called");
+            }
+
+            Interview Point:
+            Less commonly used today because it tightly couples code to Spring.
+
+            ## CONCEPT 4 - initMethod
+
+            Configured Inside:
+
+            ```
+            @Bean(
+                initMethod = "customInitMethod"
+            )
+            ```
+
+            Purpose:
+            Custom initialization method.
+
+            Example:
+
+            ```
+            public void customInitMethod() {
+                System.out.println("Custom Init Called");
+            }
+            ```
+
+            Use Case:
+            Useful when working with third-party classes that cannot be modified.
+
+            ## CONCEPT 5 - @PreDestroy
+
+            Purpose:
+            Run cleanup logic before Bean destruction.
+
+            Example:
+
+            ```
+            @PreDestroy
+            public void cleanup() {
+                System.out.println("PreDestroy Called");
+            }
+            ```
+
+            Use Cases:
+            - Close files
+            - Close database connections
+            - Release resources
+
+            Interview Point:
+            Preferred over DisposableBean.
+
+            ## CONCEPT 6 - DisposableBean
+
+            Interface:
+            DisposableBean
+
+            Method:
+            destroy()
+
+            Purpose:
+            Cleanup callback provided by Spring.
+
+            Example:
+
+            ```
+            @Override
+            public void destroy() {
+                System.out.println("Destroy Called");
+            }
+            ```
+
+            Interview Point:
+            Rarely used in modern projects.
+
+            ## CONCEPT 7 - destroyMethod
+
+            Configured Inside:
+
+            ```
+            @Bean(
+                destroyMethod = "customDestroyMethod"
+            )
+            ```
+
+            Purpose:
+            Custom cleanup method.
+
+            Example:
+
+            ```
+            public void customDestroyMethod() {
+                System.out.println("Custom Destroy Called");
+            }
+            ```
+
+            Use Case:
+            Useful when working with third-party libraries.
+
+            ## ANNOTATIONS USED
+
+            @Service
+            Registers class as Service Bean.
+
+            @Configuration
+            Configuration class for Bean definitions.
+
+            @Bean
+            Manually creates a Bean.
+
+            @PostConstruct
+            Initialization callback.
+
+            @PreDestroy
+            Cleanup callback.
+
+            @SpringBootApplication
+            Main Spring Boot entry point.
+
+            @RestController
+            Creates REST API endpoints.
+
+            @GetMapping
+            Maps HTTP GET requests.
+
+            ## INTERVIEW QUESTIONS
+
+            Q. What is a Bean?
+            A. An object managed by the Spring Container.
+
+            Q. What is Bean Lifecycle?
+            A. The journey of a Bean from creation to destruction.
+
+            Q. Which executes first?
+            A. Constructor
+
+            Q. Which executes after dependency injection?
+            A. @PostConstruct
+
+            Q. Which is preferred?
+            A. @PostConstruct and @PreDestroy
+
+            Q. Complete execution order?
+
+            Constructor
+            ->
+            @PostConstruct
+            ->
+            afterPropertiesSet()
+            ->
+            initMethod()
+            ->
+            Bean Usage
+            ->
+            @PreDestroy
+            ->
+            destroy()
+            ->
+            destroyMethod()
+
+            ## MEMORY TRICK
+
+            Bean Born
+            ->
+            Constructor
+
+            Bean Gets Ready
+            ->
+            @PostConstruct
+            ->
+            afterPropertiesSet()
+            ->
+            initMethod()
+
+            Bean Works
+            ->
+            Business Methods
+
+            Bean Says Goodbye
+            ->
+            @PreDestroy
+            ->
+            destroy()
+            ->
+            destroyMethod()
+
+            ## REAL PROJECT RECOMMENDATION
+
+            Use:
+
+            ```
+            @PostConstruct
+            ```
+
+            for initialization
+
+            and
+
+            ```
+            @PreDestroy
+            ```
+
+            for cleanup
+
+            Most Spring Boot applications never need anything more than these two annotations.
